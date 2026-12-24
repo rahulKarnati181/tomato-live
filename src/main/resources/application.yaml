@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: tomato-live
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tomato}
+    username: ${DB_USERNAME:tomato}
+    password: ${DB_PASSWORD:tomato}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+
+server:
+  port: ${PORT:8080}
