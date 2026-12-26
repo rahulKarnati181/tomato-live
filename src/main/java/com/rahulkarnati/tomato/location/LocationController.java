@@ -4,6 +4,7 @@ import com.rahulkarnati.tomato.auth.CurrentUser;
 import com.rahulkarnati.tomato.auth.Role;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,6 +18,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class LocationController {
     private final LocationService locations;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @PostMapping
     @PreAuthorize("hasRole('RIDER')")
@@ -24,6 +26,7 @@ public class LocationController {
                                     @Valid @RequestBody LocationRequest request) {
         CurrentUser.from(jwt).requireSelf(id);
         locations.update(id, request.lat(), request.lng());
+        applicationEventPublisher.publishEvent(new RiderMoved(id));
         return Map.of("status", "ok");
     }
 

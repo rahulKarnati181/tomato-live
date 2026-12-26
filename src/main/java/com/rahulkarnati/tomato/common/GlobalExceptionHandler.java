@@ -1,10 +1,7 @@
 package com.rahulkarnati.tomato.common;
 
 import org.slf4j.*;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.ErrorResponse;
@@ -24,23 +21,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> handleApi(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(ApiError.of(ex.getCode(), ex.getMessage()));
+        return json(ex.getStatus().value()).body(ApiError.of(ex.getCode(), ex.getMessage()));
     }
 
     @ExceptionHandler(AuthenticationException.class)
     ResponseEntity<ApiError> handleUnauthenticated(AuthenticationException ex) {
-        return ResponseEntity.status(401).body(ApiError.of("UNAUTHORIZED", "Missing or invalid token"));
+        return json(401).body(ApiError.of("UNAUTHORIZED", "Missing or invalid token"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     ResponseEntity<ApiError> handleForbidden(AccessDeniedException ex) {
-        return ResponseEntity.status(403).body(ApiError.of("FORBIDDEN", "You are not allowed to do this"));
+        return json(403).body(ApiError.of("FORBIDDEN", "You are not allowed to do this"));
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> handleUnexpected(Exception ex) {
         log.error("Unexpected error", ex);
-        return ResponseEntity.status(500).body(ApiError.of("INTERNAL_ERROR", "Something went wrong"));
+        return json(500).body(ApiError.of("INTERNAL_ERROR", "Something went wrong"));
     }
 
     // failed @Valid checks
@@ -62,5 +59,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         String detail = ex instanceof ErrorResponse er ? er.getBody().getDetail() : null;
         return ResponseEntity.status(status).headers(headers)
                 .body(ApiError.of(status.name(), detail != null ? detail : status.getReasonPhrase()));
+    }
+
+    // always JSON, even when the client asked for an event stream
+    private ResponseEntity.BodyBuilder json(int status) {
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON);
     }
 }

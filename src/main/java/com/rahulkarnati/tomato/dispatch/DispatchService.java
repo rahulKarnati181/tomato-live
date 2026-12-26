@@ -11,6 +11,7 @@ import com.rahulkarnati.tomato.orders.Order;
 import com.rahulkarnati.tomato.orders.OrderRepository;
 import com.rahulkarnati.tomato.orders.OrderStatus;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ public class DispatchService {
     private final RestaurantRepository restaurantRepository;
     private final OfferRepository offerRepository;
     private final LocationService locationService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     // called by a worker: offers the order to the nearest rider with room
     @Transactional
@@ -92,6 +94,7 @@ public class DispatchService {
         offer.accept();
         rider.takeOrder();
         order.assignTo(riderId);
+        applicationEventPublisher.publishEvent(new RiderAssigned(orderId, riderId));
         return offer;
     }
 
