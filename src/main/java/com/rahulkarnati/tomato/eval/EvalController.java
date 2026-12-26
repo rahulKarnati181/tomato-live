@@ -6,6 +6,7 @@ import com.rahulkarnati.tomato.auth.TokenService;
 import com.rahulkarnati.tomato.auth.User;
 import com.rahulkarnati.tomato.auth.UserService;
 import com.rahulkarnati.tomato.common.GeoPoint;
+import com.rahulkarnati.tomato.location.LocationService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -38,8 +39,9 @@ public class EvalController {
     public record RiderActor(UUID id, String token, int capacity) {}
     public record ActorsResponse(List<RiderActor> riders, List<Actor> restaurants, List<Actor> customers) {}
 
-    private final UserService users;
-    private final TokenService tokens;
+    private final UserService userService;
+    private final TokenService tokenService;
+    private final LocationService locationService;
 
     @PostMapping("/api/eval/actors")
     @Transactional   // all actors are created, or none
@@ -49,19 +51,20 @@ public class EvalController {
 
         List<RiderActor> riders = new ArrayList<>();
         for (int i = 1; i <= count(request.riders()); i++) {
-            User u = users.createRider("Rider " + i, null, null, capacity);
-            riders.add(new RiderActor(u.getId(), tokens.issue(u), capacity));
+            User u = userService.createRider("Rider " + i, null, null, capacity);
+            locationService.update(u.getId(), near.lat() + offset(), near.lng() + offset());
+            riders.add(new RiderActor(u.getId(), tokenService.issue(u), capacity));
         }
         List<Actor> restaurants = new ArrayList<>();
         for (int i = 1; i <= count(request.restaurants()); i++) {
-            User u = users.createRestaurant("Restaurant " + i, null, null,
+            User u = userService.createRestaurant("Restaurant " + i, null, null,
                     near.lat() + offset(), near.lng() + offset());
-            restaurants.add(new Actor(u.getId(), tokens.issue(u)));
+            restaurants.add(new Actor(u.getId(), tokenService.issue(u)));
         }
         List<Actor> customers = new ArrayList<>();
         for (int i = 1; i <= count(request.customers()); i++) {
-            User u = users.createUser("Customer " + i, null, null, Role.CUSTOMER);
-            customers.add(new Actor(u.getId(), tokens.issue(u)));
+            User u = userService.createUser("Customer " + i, null, null, Role.CUSTOMER);
+            customers.add(new Actor(u.getId(), tokenService.issue(u)));
         }
         return new ActorsResponse(riders, restaurants, customers);
     }
