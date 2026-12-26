@@ -21,4 +21,7 @@ public class Rider {
         this.id = id;
         this.capacity = capacity;
     }
+    public void takeOrder() { this.activeOrders++; }
+
+    public void finishOrder() { this.activeOrders--; }
 }

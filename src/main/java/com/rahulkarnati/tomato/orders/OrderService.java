@@ -7,6 +7,7 @@ import com.rahulkarnati.tomato.auth.Role;
 import com.rahulkarnati.tomato.common.ApiException;
 import com.rahulkarnati.tomato.common.GeoPoint;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final RestaurantRepository restaurantRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     public record CreateResult(OrderResponse order, boolean isNew) {}
 
@@ -74,6 +76,7 @@ public class OrderService {
             }
         }
         order.moveTo(next, user.id());
+        applicationEventPublisher.publishEvent(new OrderStatusChanged(order.getId(), order.getRiderId(), next));
         return OrderResponse.from(order);
     }
 

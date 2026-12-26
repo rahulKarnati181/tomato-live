@@ -68,4 +68,6 @@ public class Order {
     }
 
     public void markPaid() { this.paid = true; }
+
+    public void assignTo(UUID riderId) { this.riderId = riderId; }
 }
