@@ -35,7 +35,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/actuator/health", "/docs", "/swagger-ui/**", "/v3/api-docs/**",
+                        .requestMatchers("/","/actuator/health", "/docs", "/swagger-ui/**", "/v3/api-docs/**",
                                 "/api/auth/login", "/api/eval/actors", "/api/payments/webhook").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
