@@ -50,8 +50,9 @@ Send the token from `POST /api/auth/login` as `Authorization: Bearer <token>`.
 | `POST /api/orders` (header `Idempotency-Key`) | Customer |
 | `GET /api/orders/{id}` | Anyone involved in the order |
 | `GET /api/orders/{id}/track` (Server-Sent Events) | Anyone involved in the order |
-| `POST /api/orders/{id}/status` | Depends on the status |
+| `POST /api/orders/{id}/status` | Restaurant: `ACCEPTED`, `READY`. Assigned rider: `PICKED_UP`, `DELIVERED`. `CANCELLED`: customer while `PLACED`, restaurant or admin before pickup |
 | `POST /api/riders/{id}/location` | That rider |
+|`GET /api/riders/{id}/location` | That rider, or an admin |
 | `GET /api/riders/{id}/offers` | That rider |
 | `POST /api/riders/{id}/offers/{offerId}/accept` | That rider |
 | `POST /api/payments/webhook` (header `X-Signature`) | Payment provider |
