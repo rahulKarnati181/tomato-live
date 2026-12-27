@@ -45,6 +45,8 @@ Send the token from `POST /api/auth/login` as `Authorization: Bearer <token>`.
 
 | Endpoint | Who |
 |---|---|
+| `POST /api/auth/login` | Anyone |
+| `GET /api/auth/me` | Any logged-in user |
 | `POST /api/orders` (header `Idempotency-Key`) | Customer |
 | `GET /api/orders/{id}` | Anyone involved in the order |
 | `GET /api/orders/{id}/track` (Server-Sent Events) | Anyone involved in the order |
@@ -59,6 +61,13 @@ Send the token from `POST /api/auth/login` as `Authorization: Bearer <token>`.
 Every error looks like `{"error": {"code", "message", "details"}}`.
 
 Track an order: `curl -N -H "Authorization: Bearer <token>" <url>/api/orders/<id>/track`
+
+Log in:
+
+```bash
+curl -X POST <url>/api/auth/login -H "Content-Type: application/json" \
+  -d '{"email": "customer@tomato.test", "password": "Tomato@123"}'
+```
 
 ## Tests and simulator
 
