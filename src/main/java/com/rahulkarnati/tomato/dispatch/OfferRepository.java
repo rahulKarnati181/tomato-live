@@ -63,4 +63,9 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
             update Offer o set o.status = CANCELLED
             where o.orderId = :orderId and o.status in (PENDING, ACCEPTED)""")
     void cancelAll(@Param("orderId") UUID orderId);
+
+    long countByOrderIdAndStatus(UUID orderId, OfferStatus status);
+
+    Optional<Offer> findFirstByOrderIdAndStatus(UUID orderId, OfferStatus status);
+
 }
